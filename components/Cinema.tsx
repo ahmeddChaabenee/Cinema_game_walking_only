@@ -71,7 +71,7 @@ function dessineBase(canvas: HTMLCanvasElement, e: Evenement, nom: string, i: nu
   ctx.fillText(`Mémoire de ${nom}  ·  ${i + 1}/${EVENTS.length}`, 56, H - 32);
 }
 
-/* ---------- Texture animée (useRef, safe React Compiler) ---------- */
+/* ---------- Texture animée ---------- */
 type EcranResource = {
   base: HTMLCanvasElement;
   vue: HTMLCanvasElement;
@@ -82,7 +82,6 @@ function useEcranTexture(nom: string, index: number, reduit: boolean) {
   const res = useRef<EcranResource | null>(null);
   const debut = useRef(0);
 
-  // Initialisation lazy, une seule fois
   if (typeof window !== 'undefined' && res.current === null) {
     const base = document.createElement('canvas');
     base.width = W;
@@ -274,6 +273,7 @@ export default function Cinema({ nom }: { nom: string }) {
   const [pause, setPause] = useState(false);
   const [voix, setVoix] = useState(false);
   const [reduit, setReduit] = useState(false);
+  const [locked, setLocked] = useState(false);
 
   useEffect(() => {
     setReduit(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -307,26 +307,108 @@ export default function Cinema({ nom }: { nom: string }) {
 
   return (
     <div style={{ position: 'relative', width: '100vw', height: '100vh', background: '#000' }}>
+      {/* Canvas 3D */}
       <div id="cinema-canvas" style={{ position: 'absolute', inset: 0 }}>
         <Canvas camera={{ position: [0, 1.65, 5], fov: 70 }}>
           <Salle nom={nom} index={index} reduit={reduit} />
-          <PointerLockControls makeDefault />
+          <PointerLockControls
+            makeDefault
+            onLock={() => setLocked(true)}
+            onUnlock={() => setLocked(false)}
+          />
         </Canvas>
       </div>
 
-      <div style={{ position: 'absolute', top: 16, left: 16, color: '#fff', fontFamily: 'sans-serif', textShadow: '0 0 6px #000', pointerEvents: 'none' }}>
+      {/* Vignette cinéma (bords assombris) */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: 'none',
+          zIndex: 5,
+          background: 'radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%)',
+        }}
+      />
+
+      {/* 🎯 Crosshair FPS (visible seulement quand la souris est verrouillée) */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          width: 8,
+          height: 8,
+          borderRadius: '50%',
+          background: '#ffffff',
+          boxShadow: '0 0 0 1.5px rgba(0,0,0,0.6), 0 0 8px rgba(76,201,240,0.8)',
+          transform: 'translate(-50%, -50%)',
+          pointerEvents: 'none',
+          zIndex: 10,
+          opacity: locked ? 1 : 0,
+          transition: 'opacity 150ms ease-out',
+        }}
+      />
+
+      {/* Message « Cliquez pour verrouiller » quand pas en jeu */}
+      {!locked && (
+        <div
+          style={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            color: '#fff',
+            fontFamily: 'sans-serif',
+            fontSize: 18,
+            textShadow: '0 0 8px #000',
+            pointerEvents: 'none',
+            background: 'rgba(0,0,0,0.5)',
+            padding: '10px 20px',
+            borderRadius: 8,
+            textAlign: 'center',
+            zIndex: 10,
+          }}
+        >
+          🖱️ Cliquez sur la scène pour verrouiller la souris
+        </div>
+      )}
+
+      {/* Consignes */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 16,
+          left: 16,
+          color: '#fff',
+          fontFamily: 'sans-serif',
+          textShadow: '0 0 6px #000',
+          pointerEvents: 'none',
+          zIndex: 10,
+        }}
+      >
         <strong>Bienvenue, {nom}</strong>
         <div style={{ fontSize: 13, opacity: 0.85 }}>
-          Cliquez sur la scène pour verrouiller la souris · ZQSD / WASD pour marcher · Échap pour libérer
+          Cliquez sur la scène pour regarder autour de vous · ZQSD / WASD pour marcher · Échap pour libérer la souris
         </div>
       </div>
 
+      {/* Panneau de contrôle bas */}
       <div
         style={{
-          position: 'absolute', bottom: 16, left: '50%', transform: 'translateX(-50%)',
-          width: 'min(640px, 92vw)', color: '#fff', fontFamily: 'sans-serif',
-          background: 'rgba(5,6,13,0.85)', padding: 14, borderRadius: 12,
+          position: 'absolute',
+          bottom: 16,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          width: 'min(640px, 92vw)',
+          color: '#fff',
+          fontFamily: 'sans-serif',
+          background: 'rgba(5,6,13,0.85)',
+          padding: 14,
+          borderRadius: 12,
           border: `1px solid ${e.reel ? '#4cc9f0' : '#ff5ca8'}`,
+          zIndex: 10,
         }}
       >
         <div role="status" aria-live="polite">
