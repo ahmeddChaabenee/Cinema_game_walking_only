@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Musée des réussites de l'Humanité · 2006 → 2046
 
-## Getting Started
+Nuit de l'Info 2026. Un musée en 3D à la première personne : on avance dans le **Couloir du Temps**, où chaque écran est une année. On se place devant un écran et on se **téléporte** dans la salle de cette année pour y découvrir ses réussites.
 
-First, run the development server:
+## Lancer
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ouvrir http://localhost:3000 (redirige vers `/musee`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Commandes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Action | Touche |
+| --- | --- |
+| Regarder | souris (clic pour verrouiller), ou glisser, ou flèches ← → |
+| Marcher | ZQSD / WASD / flèches ↑ ↓ — `Maj` pour courir |
+| Se téléporter dans l'année visée | `E`, `Entrée` ou clic |
+| Retour au couloir | `R` ou portail doré |
+| Année précédente / suivante | `P` / `N` ou portails latéraux |
+| Carte du temps (téléportation directe) | `M` |
+| Voix (synthèse vocale) | `V` |
 
-## Learn More
+Le bouton **✨ Réaliste / ⚡ Léger** passe d'un rendu réaliste (reflets du sol, ombres, bloom, tone mapping filmique) à un rendu léger pour les machines modestes.
 
-To learn more about Next.js, take a look at the following resources:
+La **version texte** (bouton ♿) présente tout le musée sans 3D, pour le clavier, les lecteurs d'écran et les petits appareils. `prefers-reduced-motion` est respecté.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Où modifier quoi
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `lib/annees.ts` : **tout le contenu** (années, salles, évènements, icônes, formes 3D). Ajoutez un évènement ici, il apparaît partout : écran, salle, carte, version texte.
+- `components/musee/Hall.tsx` : le Couloir du Temps (écrans, bandeaux, ligne du temps).
+- `components/musee/SalleAnnee.tsx` : la salle d'une année (socles, panneaux, portails).
+- `components/musee/Musee.tsx` : état global, téléportation, HUD, clavier.
+- `components/musee/Interfaces.tsx` : effet de téléportation, carte du temps, version texte.
+- `components/musee/textures.ts` : tous les visuels dessinés sur canvas (aucune image à charger).

@@ -2,11 +2,11 @@
 import dynamic from 'next/dynamic';
 import { useState, type KeyboardEvent } from 'react';
 
-const Cinema = dynamic(() => import('@/components/Cinema'), {
+const Musee = dynamic(() => import('@/components/musee/Musee'), {
   ssr: false,
   loading: () => (
     <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#05060d', color: '#fff', fontFamily: 'sans-serif' }}>
-      Chargement de la salle…
+      Chargement du Couloir du Temps…
     </div>
   ),
 });
@@ -30,7 +30,7 @@ export default function Page() {
     }
   };
 
-  if (valide) return <Cinema nom={nom} />;
+  if (valide) return <Musee nom={nom} />;
 
   return (
     <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#05060d', color: '#fff', fontFamily: 'sans-serif' }}>
@@ -56,7 +56,7 @@ export default function Page() {
           onClick={entrer}
           style={{ marginTop: 16, padding: '12px 28px', fontSize: 16, borderRadius: 8, border: 'none', background: '#ffd166', cursor: 'pointer', fontWeight: 'bold' }}
         >
-          Entrer dans la salle
+          Entrer dans le Couloir du Temps
         </button>
       </div>
     </main>
